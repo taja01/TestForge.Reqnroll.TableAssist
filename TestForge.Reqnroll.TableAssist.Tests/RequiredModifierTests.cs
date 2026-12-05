@@ -1,4 +1,6 @@
-﻿namespace Reqnroll.Helpers.Tests;
+﻿using Reqnroll;
+
+namespace TestForge.Reqnroll.TableAssist.Tests;
 
 [TestFixture]
 public class RequiredModifierTests

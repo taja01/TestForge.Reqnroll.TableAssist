@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="TestForge.Reqnroll.TableAssist.Tests/TestForge.Reqnroll.TableAssist.Tests.csproj" />
+  <Project Path="TestForge.Reqnroll.TableAssist/TestForge.Reqnroll.TableAssist.csproj" />
+</Solution>

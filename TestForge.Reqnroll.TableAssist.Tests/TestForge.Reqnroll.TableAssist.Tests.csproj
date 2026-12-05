@@ -24,7 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Reqnroll.Helpers\Reqnroll.Helpers.csproj" />
+    <ProjectReference Include="..\TestForge.Reqnroll.TableAssist\TestForge.Reqnroll.TableAssist.csproj" />
   </ItemGroup>
 
   <ItemGroup>

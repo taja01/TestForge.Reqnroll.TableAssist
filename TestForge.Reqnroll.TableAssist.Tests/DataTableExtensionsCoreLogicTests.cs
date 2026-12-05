@@ -1,4 +1,7 @@
-﻿namespace Reqnroll.Helpers.Tests
+﻿using Reqnroll;
+using TestForge.Reqnroll.TableAssist;
+
+namespace TestForge.Reqnroll.TableAssist.Tests
 {
     [TestFixture]
     public class DataTableExtensionsCoreLogicTests

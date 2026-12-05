@@ -1,6 +1,7 @@
+using Reqnroll;
 using TestForge.DeepCompare.NUnit;
 
-namespace Reqnroll.Helpers.Tests
+namespace TestForge.Reqnroll.TableAssist.Tests
 {
     [TestFixture]
     public class DataTableExtensionsTests

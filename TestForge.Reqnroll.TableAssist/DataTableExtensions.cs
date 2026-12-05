@@ -1,9 +1,10 @@
-﻿using Reqnroll.Assist;
+﻿using Reqnroll;
+using Reqnroll.Assist;
 using System.Globalization;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
-namespace Reqnroll.Helpers
+namespace TestForge.Reqnroll.TableAssist
 {
     public static class DataTableExtensions
     {
