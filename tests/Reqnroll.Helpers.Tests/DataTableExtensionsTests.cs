@@ -1,3 +1,5 @@
+using TestForge.DeepCompare.NUnit;
+
 namespace Reqnroll.Helpers.Tests
 {
     [TestFixture]
@@ -99,7 +101,7 @@ namespace Reqnroll.Helpers.Tests
             var result = table.CreateInstance<Person>();
 
             // Assert
-            Assert.That(result, Is.EqualTo(expected));
+            Assert.That(result, Matches.DeeplyWith(expected));
         }
 
         [Test]
@@ -124,7 +126,7 @@ namespace Reqnroll.Helpers.Tests
             var result = table.CreateInstance<Person>();
 
             // Assert
-            Assert.That(result, Is.EqualTo(expected));
+            Assert.That(result, Matches.DeeplyWith(expected));
         }
 
         #endregion
@@ -149,7 +151,7 @@ namespace Reqnroll.Helpers.Tests
             var result = table.CreateSet<Product>();
 
             // Assert
-            Assert.That(result, Is.EqualTo(expected));
+            Assert.That(result, Matches.DeeplyWith(expected));
         }
 
         [Test]
@@ -171,7 +173,7 @@ namespace Reqnroll.Helpers.Tests
             var result = table.CreateInstance<Product>();
 
             // Assert
-            Assert.That(result, Is.EqualTo(expected));
+            Assert.That(result, Matches.DeeplyWith(expected));
         }
 
         [Test]
@@ -196,7 +198,7 @@ namespace Reqnroll.Helpers.Tests
             var result = table.CreateInstance<Product>();
 
             // Assert
-            Assert.That(result, Is.EqualTo(expected));
+            Assert.That(result, Matches.DeeplyWith(expected));
         }
 
         #endregion
