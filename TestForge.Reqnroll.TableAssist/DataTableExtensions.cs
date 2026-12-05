@@ -2,7 +2,6 @@
 using Reqnroll.Assist;
 using System.Globalization;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 
 namespace TestForge.Reqnroll.TableAssist
 {
@@ -19,16 +18,27 @@ namespace TestForge.Reqnroll.TableAssist
         /// <typeparam name="T">The type of object to create. Must have a parameterless constructor.</typeparam>
         /// <param name="table">The Reqnroll DataTable containing the data rows.</param>
         /// <returns>A list of instances of type <typeparamref name="T"/> populated with data from the table.</returns>
-        public static List<T> CreateSetWithReadOnlySupport<T>(this DataTable table) where T : new()
+        public static List<T> CreateSet<T>(this DataTable table)
         {
+            return CreateSet<T>(table, new TableMappingOptions());
+        }
+
+        /// <summary>
+        /// Creates a list of objects using explicit mapping options.
+        /// </summary>
+        public static List<T> CreateSet<T>(this DataTable table, TableMappingOptions options)
+        {
+            ArgumentNullException.ThrowIfNull(table);
+            ArgumentNullException.ThrowIfNull(options);
+
             var items = new List<T>();
 
             foreach (var row in table.Rows)
             {
-                var instance = new T();
+                var instance = CreateInstance<T>();
                 foreach (var header in table.Header)
                 {
-                    SetProperty(instance, header, row[header]);
+                    SetProperty(instance, header, row[header], options);
                 }
 
                 items.Add(instance);
@@ -46,16 +56,28 @@ namespace TestForge.Reqnroll.TableAssist
         /// <param name="table">The Reqnroll DataTable containing the data rows.</param>
         /// <param name="factory">A factory function that creates instances of type <typeparamref name="T"/>.</param>
         /// <returns>A list of instances of type <typeparamref name="T"/> populated with data from the table.</returns>
-        public static List<T> CreateSetWithReadOnlySupport<T>(this DataTable table, Func<T> factory)
+        public static List<T> CreateSet<T>(this DataTable table, Func<T> factory)
         {
+            return CreateSet(table, factory, new TableMappingOptions());
+        }
+
+        /// <summary>
+        /// Creates a list of objects using a factory and explicit mapping options.
+        /// </summary>
+        public static List<T> CreateSet<T>(this DataTable table, Func<T> factory, TableMappingOptions options)
+        {
+            ArgumentNullException.ThrowIfNull(table);
+            ArgumentNullException.ThrowIfNull(factory);
+            ArgumentNullException.ThrowIfNull(options);
+
             var items = new List<T>();
 
             foreach (var row in table.Rows)
             {
-                var instance = factory();
+                var instance = factory() ?? throw new InvalidOperationException("The mapping factory returned null.");
                 foreach (var header in table.Header)
                 {
-                    SetProperty(instance, header, row[header]);
+                    SetProperty(instance, header, row[header], options);
                 }
 
                 items.Add(instance);
@@ -67,20 +89,32 @@ namespace TestForge.Reqnroll.TableAssist
         /// <summary>
         /// Creates a single instance of an object from a Reqnroll DataTable.
         /// Automatically detects if the table is horizontal (headers as properties) or vertical (Property/Value columns).
-        /// Automatically handles types with required members by bypassing the constructor when necessary.
+        /// Invokes a usable parameterless constructor or throws with guidance to use a factory overload.
         /// </summary>
         /// <typeparam name="T">The type of object to create.</typeparam>
         /// <param name="table">The Reqnroll DataTable containing the data.</param>
         /// <returns>A single instance of type <typeparamref name="T"/>.</returns>
-        public static T CreateInstanceWithReadOnlySupport<T>(this DataTable table)
+        public static T CreateInstance<T>(this DataTable table)
         {
+            return CreateInstance<T>(table, new TableMappingOptions());
+        }
+
+        /// <summary>
+        /// Creates a single instance using explicit mapping options.
+        /// </summary>
+        public static T CreateInstance<T>(this DataTable table, TableMappingOptions options)
+        {
+            ArgumentNullException.ThrowIfNull(table);
+            ArgumentNullException.ThrowIfNull(options);
+            ValidateInstanceTable(table);
+
             var instance = CreateInstance<T>();
 
             if (IsVerticalTable(table))
             {
                 foreach (var row in table.Rows)
                 {
-                    SetProperty(instance, row[0], row[1]);
+                    SetProperty(instance, row[0], row[1], options);
                 }
             }
             else
@@ -88,7 +122,7 @@ namespace TestForge.Reqnroll.TableAssist
                 var row = table.Rows[0];
                 foreach (var header in table.Header)
                 {
-                    SetProperty(instance, header, row[header]);
+                    SetProperty(instance, header, row[header], options);
                 }
             }
 
@@ -104,15 +138,28 @@ namespace TestForge.Reqnroll.TableAssist
         /// <param name="table">The Reqnroll DataTable containing the data.</param>
         /// <param name="factory">A factory function that creates an instance of type <typeparamref name="T"/>.</param>
         /// <returns>A single instance of type <typeparamref name="T"/> populated with data from the table.</returns>
-        public static T CreateInstanceWithReadOnlySupport<T>(this DataTable table, Func<T> factory)
+        public static T CreateInstance<T>(this DataTable table, Func<T> factory)
         {
-            var instance = factory();
+            return CreateInstance(table, factory, new TableMappingOptions());
+        }
+
+        /// <summary>
+        /// Creates a single instance using a factory and explicit mapping options.
+        /// </summary>
+        public static T CreateInstance<T>(this DataTable table, Func<T> factory, TableMappingOptions options)
+        {
+            ArgumentNullException.ThrowIfNull(table);
+            ArgumentNullException.ThrowIfNull(factory);
+            ArgumentNullException.ThrowIfNull(options);
+            ValidateInstanceTable(table);
+
+            var instance = factory() ?? throw new InvalidOperationException("The mapping factory returned null.");
 
             if (IsVerticalTable(table))
             {
                 foreach (var row in table.Rows)
                 {
-                    SetProperty(instance, row[0], row[1]);
+                    SetProperty(instance, row[0], row[1], options);
                 }
             }
             else
@@ -120,7 +167,7 @@ namespace TestForge.Reqnroll.TableAssist
                 var row = table.Rows[0];
                 foreach (var header in table.Header)
                 {
-                    SetProperty(instance, header, row[header]);
+                    SetProperty(instance, header, row[header], options);
                 }
             }
 
@@ -128,59 +175,20 @@ namespace TestForge.Reqnroll.TableAssist
         }
 
         /// <summary>
-        /// Creates an instance of type T, automatically choosing between calling the parameterless constructor
-        /// or using RuntimeHelpers.GetUninitializedObject for types with required members.
+        /// Creates an instance of type T by invoking a usable parameterless constructor.
         /// </summary>
         private static T CreateInstance<T>()
         {
-            var type = typeof(T);
-
-            // Check if type has required members
-            if (HasRequiredMembers(type))
-            {
-                return (T)RuntimeHelpers.GetUninitializedObject(type);
-            }
-
-            // Try using Activator.CreateInstance for types with parameterless constructor
             try
             {
                 return Activator.CreateInstance<T>();
             }
-            catch
+            catch (Exception exception)
             {
-                // Fallback to uninitialized object for types without accessible parameterless constructor
-                return (T)RuntimeHelpers.GetUninitializedObject(type);
+                throw new InvalidOperationException(
+                    $"Could not create an instance of '{typeof(T).FullName}'. Use the factory overload and provide a factory method.",
+                    exception);
             }
-        }
-
-        /// <summary>
-        /// Checks if a type has any required members (properties or fields).
-        /// </summary>
-        private static bool HasRequiredMembers(Type type)
-        {
-            // Check for RequiredMemberAttribute on the type itself
-            if (type.GetCustomAttributes(typeof(CompilerFeatureRequiredAttribute), inherit: false)
-                .Cast<CompilerFeatureRequiredAttribute>()
-                .Any(attr => attr.FeatureName == "RequiredMembers"))
-            {
-                return true;
-            }
-
-            // Check for required properties
-            var properties = type.GetProperties(PropertyBindingFlags);
-            if (properties.Any(p => p.GetCustomAttribute<RequiredMemberAttribute>() != null))
-            {
-                return true;
-            }
-
-            // Check for required fields
-            var fields = type.GetFields(PropertyBindingFlags);
-            if (fields.Any(f => f.GetCustomAttribute<RequiredMemberAttribute>() != null))
-            {
-                return true;
-            }
-
-            return false;
         }
 
         /// <summary>
@@ -193,7 +201,7 @@ namespace TestForge.Reqnroll.TableAssist
         /// <param name="propertyName">The name of the property or field to set.</param>
         /// <param name="valueString">The string value from the DataTable to be converted and assigned.</param>
         /// <exception cref="InvalidOperationException">Thrown if the property cannot be set or conversion fails.</exception>
-        private static void SetProperty<T>(T instance, string propertyName, string valueString)
+        private static void SetProperty<T>(T instance, string propertyName, string valueString, TableMappingOptions options)
         {
             var property = typeof(T).GetProperty(propertyName, PropertyBindingFlags);
             if (property != null)
@@ -226,7 +234,10 @@ namespace TestForge.Reqnroll.TableAssist
                 return;
             }
 
-            // Neither property nor field found - silently ignore (existing behavior)
+            if (options.ThrowOnUnknownMembers)
+            {
+                throw new InvalidOperationException($"No property or field named '{propertyName}' was found on type '{typeof(T).FullName}'.");
+            }
         }
 
         private static void SetPropertyValue<T>(T instance, PropertyInfo property, object value)
@@ -245,7 +256,10 @@ namespace TestForge.Reqnroll.TableAssist
         {
             var backingFieldName = string.Format(BackingFieldNameFormat, propertyName);
             var backingField = typeof(T).GetField(backingFieldName, BindingFlags.Instance | BindingFlags.NonPublic);
-            backingField?.SetValue(instance, value);
+            if (backingField != null)
+            {
+                backingField.SetValue(instance, value);
+            }
         }
 
         /// <summary>
@@ -269,6 +283,29 @@ namespace TestForge.Reqnroll.TableAssist
             }
 
             return Convert.ChangeType(value: valueString, targetType, CultureInfo.InvariantCulture);
+        }
+
+        private static void ValidateInstanceTable(DataTable table)
+        {
+            if (table.Rows.Count == 0)
+            {
+                throw new ArgumentException("A DataTable used to create a single instance must contain at least one row.", nameof(table));
+            }
+
+            if (IsVerticalTable(table))
+            {
+                if (table.Header.Count != 2)
+                {
+                    throw new ArgumentException("Vertical tables must contain exactly two columns: Property/Field and Value.", nameof(table));
+                }
+
+                return;
+            }
+
+            if (table.Rows.Count != 1)
+            {
+                throw new ArgumentException("Horizontal tables used to create a single instance must contain exactly one data row.", nameof(table));
+            }
         }
 
         private static bool IsVerticalTable(DataTable table)

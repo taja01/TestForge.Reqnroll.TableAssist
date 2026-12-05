@@ -1,4 +1,4 @@
-﻿using Reqnroll;
+using Reqnroll;
 using TestForge.Reqnroll.TableAssist;
 
 namespace TestForge.Reqnroll.TableAssist.Tests
@@ -41,7 +41,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
 
         #endregion
 
-        #region CreateSetWithReadOnlySupport with Factory Tests
+        #region CreateSet with Factory Tests
 
         [Test]
         public void CreateSetWithFactory_WithConstructorParameter_CreatesObjectsWithFactoryValue()
@@ -52,7 +52,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("Jane", "Smith", "25");
 
             // Act
-            var result = table.CreateSetWithReadOnlySupport(() => new PersonWithConstructor("Acme Corp"));
+            var result = table.CreateSet(() => new PersonWithConstructor("Acme Corp"));
 
             // Assert
             Assert.That(result, Has.Count.EqualTo(2));
@@ -85,7 +85,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             var testStartTime = DateTime.UtcNow;
 
             // Act
-            var result = table.CreateSetWithReadOnlySupport(() => new ReadOnlyPersonWithConstructor("USA"));
+            var result = table.CreateSet(() => new ReadOnlyPersonWithConstructor("USA"));
 
             // Assert
             Assert.That(result, Has.Count.EqualTo(2));
@@ -119,7 +119,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("Customer C", "300.00");
 
             // Act
-            var result = table.CreateSetWithReadOnlySupport(() => new OrderWithId());
+            var result = table.CreateSet(() => new OrderWithId());
 
             // Assert
             Assert.That(result, Has.Count.EqualTo(3));
@@ -154,7 +154,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             var table = new DataTable("FirstName", "Age");
 
             // Act
-            var result = table.CreateSetWithReadOnlySupport(() => new PersonWithConstructor("Test Co"));
+            var result = table.CreateSet(() => new PersonWithConstructor("Test Co"));
 
             // Assert
             Assert.That(result, Is.Empty);
@@ -170,7 +170,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             var factoryCallCount = 0;
 
             // Act
-            var result = table.CreateSetWithReadOnlySupport(() =>
+            var result = table.CreateSet(() =>
             {
                 factoryCallCount++;
                 return new PersonWithConstructor($"Company-{factoryCallCount}");
@@ -197,7 +197,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("Diana", "Prince", "32");
 
             // Act
-            var result = table.CreateInstanceWithReadOnlySupport(() => new PersonWithConstructor("Tech Inc"));
+            var result = table.CreateInstance(() => new PersonWithConstructor("Tech Inc"));
 
             // Assert
             using (Assert.EnterMultipleScope())
@@ -219,7 +219,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             var testStartTime = DateTime.UtcNow;
 
             // Act
-            var result = table.CreateInstanceWithReadOnlySupport(() => new ReadOnlyPersonWithConstructor("Canada"));
+            var result = table.CreateInstance(() => new ReadOnlyPersonWithConstructor("Canada"));
 
             // Assert
             using (Assert.EnterMultipleScope())
@@ -240,7 +240,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("Test Customer", "500.00");
 
             // Act
-            var result = table.CreateInstanceWithReadOnlySupport(() => new OrderWithId());
+            var result = table.CreateInstance(() => new OrderWithId());
 
             // Assert
             using (Assert.EnterMultipleScope())
@@ -266,7 +266,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("Age", "45");
 
             // Act
-            var result = table.CreateInstanceWithReadOnlySupport(() => new PersonWithConstructor("Global Corp"));
+            var result = table.CreateInstance(() => new PersonWithConstructor("Global Corp"));
 
             // Assert
             using (Assert.EnterMultipleScope())
@@ -290,7 +290,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             var testStartTime = DateTime.UtcNow;
 
             // Act
-            var result = table.CreateInstanceWithReadOnlySupport(() => new ReadOnlyPersonWithConstructor("UK"));
+            var result = table.CreateInstance(() => new ReadOnlyPersonWithConstructor("UK"));
 
             // Assert
             using (Assert.EnterMultipleScope())
@@ -312,7 +312,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("TotalAmount", "750.50");
 
             // Act
-            var result = table.CreateInstanceWithReadOnlySupport(() => new OrderWithId());
+            var result = table.CreateInstance(() => new OrderWithId());
 
             // Assert
             using (Assert.EnterMultipleScope())
@@ -333,7 +333,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("Age", "33");
 
             // Act
-            var result = table.CreateInstanceWithReadOnlySupport(() => new PersonWithConstructor("Test Company"));
+            var result = table.CreateInstance(() => new PersonWithConstructor("Test Company"));
 
             // Assert
             using (Assert.EnterMultipleScope())
@@ -356,8 +356,8 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("Test", "30");
 
             // Act & Assert
-            Assert.Throws<NullReferenceException>(() =>
-                table.CreateSetWithReadOnlySupport<PersonWithConstructor>(null!));
+            Assert.Throws<ArgumentNullException>(() =>
+                table.CreateSet<PersonWithConstructor>((Func<PersonWithConstructor>)null!));
         }
 
         [Test]
@@ -368,8 +368,8 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("Test", "30");
 
             // Act & Assert
-            Assert.Throws<NullReferenceException>(() =>
-                table.CreateInstanceWithReadOnlySupport<PersonWithConstructor>(null!));
+            Assert.Throws<ArgumentNullException>(() =>
+                table.CreateInstance<PersonWithConstructor>((Func<PersonWithConstructor>)null!));
         }
 
         [Test]
@@ -381,7 +381,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
 
             // Act & Assert
             var ex = Assert.Throws<InvalidOperationException>(() =>
-                table.CreateSetWithReadOnlySupport<PersonWithConstructor>(() =>
+                table.CreateSet<PersonWithConstructor>(() =>
                     throw new InvalidOperationException("Factory error")));
 
             Assert.That(ex.Message, Is.EqualTo("Factory error"));
@@ -396,7 +396,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
 
             // Act & Assert
             var ex = Assert.Throws<InvalidOperationException>(() =>
-                table.CreateInstanceWithReadOnlySupport<PersonWithConstructor>(() =>
+                table.CreateInstance<PersonWithConstructor>(() =>
                     throw new InvalidOperationException("Factory error")));
 
             Assert.That(ex.Message, Is.EqualTo("Factory error"));
@@ -410,7 +410,9 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("Ivan", "33", "IgnoredValue");
 
             // Act
-            var result = table.CreateSetWithReadOnlySupport(() => new PersonWithConstructor("My Company"));
+            var result = table.CreateSet(
+                () => new PersonWithConstructor("My Company"),
+                new TableMappingOptions { ThrowOnUnknownMembers = false });
 
             // Assert
             Assert.That(result, Has.Count.EqualTo(1));
@@ -430,7 +432,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("Jack");
 
             // Act
-            var result = table.CreateInstanceWithReadOnlySupport(() => new PersonWithConstructor("Partial Co"));
+            var result = table.CreateInstance(() => new PersonWithConstructor("Partial Co"));
 
             // Assert
             using (Assert.EnterMultipleScope())

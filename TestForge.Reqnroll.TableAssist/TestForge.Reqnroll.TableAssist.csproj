@@ -4,10 +4,29 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <PackageId>TestForge.Reqnroll.TableAssist</PackageId>
+    <Authors>taja01</Authors>
+    <Company>TestForge</Company>
+    <Product>TestForge.Reqnroll.TableAssist</Product>
+    <Description>Reqnroll DataTable mapping helpers for factories, read-only properties, init properties, fields, and required members.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/taja01/TestForge.Reqnroll.TableAssist</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>reqnroll;bdd;datatable;mapping;testautomation</PackageTags>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Reqnroll" Version="3.3.4" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.404" PrivateAssets="All" />
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
 </Project>

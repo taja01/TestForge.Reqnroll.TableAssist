@@ -1,4 +1,4 @@
-﻿using Reqnroll;
+using Reqnroll;
 using TestForge.Reqnroll.TableAssist;
 
 namespace TestForge.Reqnroll.TableAssist.Tests
@@ -71,7 +71,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("42", "19.99", "3.14159", "true", "2026-03-04", testGuid.ToString(), "Test String");
 
             // Act
-            var result = table.CreateSetWithReadOnlySupport<TypeConversionModel>();
+            var result = table.CreateSet<TypeConversionModel>();
 
             // Assert
             Assert.That(result, Has.Count.EqualTo(1));
@@ -97,7 +97,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("100", "99.95", "false", testGuid.ToString());
 
             // Act
-            var result = table.CreateInstanceWithReadOnlySupport<TypeConversionModel>();
+            var result = table.CreateInstance<TypeConversionModel>();
 
             // Assert
             using (Assert.EnterMultipleScope())
@@ -120,7 +120,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("StringValue", "Vertical Test");
 
             // Act
-            var result = table.CreateInstanceWithReadOnlySupport<TypeConversionModel>();
+            var result = table.CreateInstance<TypeConversionModel>();
 
             // Assert
             using (Assert.EnterMultipleScope())
@@ -145,7 +145,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("Jane", "Smith", "17");
 
             // Act
-            var result = table.CreateSetWithReadOnlySupport<ComputedPropertyModel>();
+            var result = table.CreateSet<ComputedPropertyModel>();
 
             // Assert
             Assert.That(result, Has.Count.EqualTo(2));
@@ -184,7 +184,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("Jane", "Smith", "17", "false");
 
             // Act
-            var result = table.CreateSetWithReadOnlySupport<PersonForAssertion>();
+            var result = table.CreateSet<PersonForAssertion>();
 
             // Assert
             Assert.That(result, Has.Count.EqualTo(2));
@@ -215,7 +215,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("Bob", "Williams", "16", "Another Wrong", "true", "Invalid");
 
             // Act
-            var result = table.CreateSetWithReadOnlySupport<PersonForAssertion>();
+            var result = table.CreateSet<PersonForAssertion>();
 
             // Assert
             Assert.That(result, Has.Count.EqualTo(2));
@@ -251,7 +251,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("Charlie", "Brown", "20", "false", "Child");
 
             // Act
-            var result = table.CreateInstanceWithReadOnlySupport<PersonForAssertion>();
+            var result = table.CreateInstance<PersonForAssertion>();
 
             // Assert
             using (Assert.EnterMultipleScope())
@@ -278,7 +278,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("Status", "Adult"); // This should be ignored
 
             // Act
-            var result = table.CreateInstanceWithReadOnlySupport<PersonForAssertion>();
+            var result = table.CreateInstance<PersonForAssertion>();
 
             // Assert
             using (Assert.EnterMultipleScope())
@@ -307,7 +307,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("Jane", "Smith", "17", "false");
 
             // Act
-            var actual = table.CreateSetWithReadOnlySupport<PersonForAssertion>();
+            var actual = table.CreateSet<PersonForAssertion>();
 
             // Then the results should match
             var expected = new List<PersonForAssertion>
@@ -341,7 +341,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             // Act & Assert - Should not throw, just create empty/default object
             Assert.DoesNotThrow(() =>
             {
-                var result = table.CreateSetWithReadOnlySupport<PersonForAssertion>();
+                var result = table.CreateSet<PersonForAssertion>();
                 Assert.That(result, Has.Count.EqualTo(1));
                 using (Assert.EnterMultipleScope())
                 {
@@ -363,7 +363,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("Public", "Internal", "Protected", "Private");
 
             // Act
-            var result = table.CreateSetWithReadOnlySupport<MixedAccessibilityModel>();
+            var result = table.CreateSet<MixedAccessibilityModel>();
 
             // Assert
             Assert.That(result, Has.Count.EqualTo(1));
@@ -388,7 +388,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("IntValue", "42");
 
             // Act
-            var result = table.CreateInstanceWithReadOnlySupport<TypeConversionModel>();
+            var result = table.CreateInstance<TypeConversionModel>();
 
             // Assert
             Assert.That(result.IntValue, Is.EqualTo(42));
@@ -402,7 +402,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("IntValue", "42");
 
             // Act
-            var result = table.CreateInstanceWithReadOnlySupport<TypeConversionModel>();
+            var result = table.CreateInstance<TypeConversionModel>();
 
             // Assert
             Assert.That(result.IntValue, Is.EqualTo(42));
@@ -416,7 +416,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("IntValue", "42");
 
             // Act
-            var result = table.CreateInstanceWithReadOnlySupport<TypeConversionModel>();
+            var result = table.CreateInstance<TypeConversionModel>();
 
             // Assert
             Assert.That(result.IntValue, Is.EqualTo(42));
@@ -430,7 +430,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("IntValue", "42");
 
             // Act
-            var result = table.CreateInstanceWithReadOnlySupport<TypeConversionModel>();
+            var result = table.CreateInstance<TypeConversionModel>();
 
             // Assert
             Assert.That(result.IntValue, Is.EqualTo(42));
@@ -444,7 +444,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("42", "Test");
 
             // Act
-            var result = table.CreateInstanceWithReadOnlySupport<TypeConversionModel>();
+            var result = table.CreateInstance<TypeConversionModel>();
 
             // Assert
             using (Assert.EnterMultipleScope())
@@ -466,7 +466,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("0", "");
 
             // Act
-            var result = table.CreateSetWithReadOnlySupport<TypeConversionModel>();
+            var result = table.CreateSet<TypeConversionModel>();
 
             // Assert
             Assert.That(result, Has.Count.EqualTo(1));
@@ -493,7 +493,7 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("5", "true");
 
             // Act
-            var result = table.CreateSetWithReadOnlySupport<TypeConversionModel>();
+            var result = table.CreateSet<TypeConversionModel>();
 
             // Assert
             Assert.That(result, Has.Count.EqualTo(5));

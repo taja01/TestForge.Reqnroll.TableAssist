@@ -1,4 +1,4 @@
-# Reqnroll.Helpers
+# TestForge.Reqnroll.TableAssist
 
 [![.NET](https://img.shields.io/badge/.NET-10.0-blue)](https://dotnet.microsoft.com/download)
 [![C#](https://img.shields.io/badge/C%23-14.0-blue)](https://docs.microsoft.com/en-us/dotnet/csharp/)
@@ -17,18 +17,18 @@ A powerful utility library that extends [Reqnroll](https://reqnroll.net/) DataTa
 - ✅ **.NET 10 & C# 14** - Built with the latest .NET features
 
 ## 📦 Installation
-dotnet add package Reqnroll.Helpers
+dotnet add package TestForge.Reqnroll.TableAssist
 
 Or via NuGet Package Manager:
 
-Install-Package Reqnroll.Helpers
+Install-Package TestForge.Reqnroll.TableAssist
 
 
 ## 🎯 Quick Start
 
 ### Basic Usage - Horizontal Format
 ```
-using Reqnroll.Helpers;
+using TestForge.Reqnroll.TableAssist;
 
 [Binding] 
 public class PersonSteps 
@@ -40,7 +40,7 @@ public class PersonSteps
     // | John      | Doe      | 30  | 
     // | Jane      | Smith    | 25  |
 
-    var persons = table.CreateSetWithReadOnlySupport<Person>();
+    var persons = table.CreateSet<Person>();
     
         // persons[0].FirstName == "John"
         // persons[1].FirstName == "Jane"
@@ -64,7 +64,7 @@ public void GivenIHaveAPerson(DataTable table)
     // | FirstName | Alice | 
     // | LastName  | Brown | 
     // | Age       | 28    |
-var person = table.CreateInstanceWithReadOnlySupport<Person>();
+var person = table.CreateInstance<Person>();
 
 // person.FirstName == "Alice"
 }
@@ -93,7 +93,7 @@ public void GivenIHaveOrders(string customerId, DataTable table)
     // | TotalAmount | 
     // | 100.50      | 
     // | 250.00      |
-var orders = table.CreateSetWithReadOnlySupport(() => new Order(customerId));
+var orders = table.CreateSet(() => new Order(customerId));
 
 // Each order has the customerId and a unique OrderId
 }
@@ -119,7 +119,7 @@ public void ThenIShouldSeeTheFollowingPersons(DataTable expectedTable)
     // | FirstName | LastName | Age | IsAdult | Status | 
     // | John      | Doe      | 25  | true    | Adult  | 
     // | Jane      | Smith    | 17  | false   | Minor  |
-    var expected = expectedTable.CreateSetWithReadOnlySupport<Person>();
+    var expected = expectedTable.CreateSet<Person>();
 
     // Computed properties (IsAdult, Status) are automatically calculated
     // No need to manually set them - they just work!
@@ -143,7 +143,7 @@ public void GivenIHaveProducts(DataTable table)
     // | Name   | Price | IsAvailable | ReleaseDate | ProductId                            |
     // | Widget | 19.99 | true        | 2026-03-15  | 550e8400-e29b-41d4-a716-446655440000 |
 
-    var products = table.CreateSetWithReadOnlySupport<Product>();
+    var products = table.CreateSet<Product>();
 
     // Automatic type conversion for all standard types
 }
@@ -153,10 +153,10 @@ public void GivenIHaveProducts(DataTable table)
 
 ### Extension Methods
 
-#### `CreateSetWithReadOnlySupport<T>()`
+#### `CreateSet<T>()`
 Creates a list of objects from a horizontal DataTable.
 
-public static List<T> CreateSetWithReadOnlySupport<T>(this DataTable table) where T : new()
+public static List<T> CreateSet<T>(this DataTable table)
 
 **Example:**
 ```
@@ -164,29 +164,29 @@ public static List<T> CreateSetWithReadOnlySupport<T>(this DataTable table) wher
 // | John | 30  | 
 // | Jane | 25  | 
 
-var list = table.CreateSetWithReadOnlySupport<Person>();
+var list = table.CreateSet<Person>();
 ```
-#### `CreateSetWithReadOnlySupport<T>(Func<T>)`
+#### `CreateSet<T>(Func<T>)`
 Creates a list of objects using a custom factory method.
 
-public static List<T> CreateSetWithReadOnlySupport<T>(this DataTable table, Func<T> factory)
+public static List<T> CreateSet<T>(this DataTable table, Func<T> factory)
 
 **Example:**
 ```
-var list = table.CreateSetWithReadOnlySupport(() => new Person("DefaultCompany"));
+var list = table.CreateSet(() => new Person("DefaultCompany"));
 ```
 
-#### `CreateInstanceWithReadOnlySupport<T>()`
+#### `CreateInstance<T>()`
 Creates a single instance from a DataTable (horizontal or vertical format).
 
-public static T CreateInstanceWithReadOnlySupport<T>(this DataTable table) where T : new()
+public static T CreateInstance<T>(this DataTable table)
 
 **Example (Horizontal):**
 ```
 // | Name | Age | 
 // | John | 30  | 
 
-var person = table.CreateInstanceWithReadOnlySupport<Person>();
+var person = table.CreateInstance<Person>();
 ```
 
 **Example (Vertical):**
@@ -194,17 +194,17 @@ var person = table.CreateInstanceWithReadOnlySupport<Person>();
 // | Property | Value | 
 // | Name     | John  | 
 // | Age      | 30    |
-var person = table.CreateInstanceWithReadOnlySupport<Person>();
+var person = table.CreateInstance<Person>();
 ```
 
-#### `CreateInstanceWithReadOnlySupport<T>(Func<T>)`
+#### `CreateInstance<T>(Func<T>)`
 Creates a single instance using a custom factory method.
 
-public static T CreateInstanceWithReadOnlySupport<T>(this DataTable table, Func<T> factory)
+public static T CreateInstance<T>(this DataTable table, Func<T> factory)
 
 **Example:**
 ```
-var person = table.CreateInstanceWithReadOnlySupport(() => new Person("DefaultCompany"));
+var person = table.CreateInstance(() => new Person("DefaultCompany"));
 ```
 
 ## 🎨 Supported Scenarios
@@ -249,8 +249,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 📮 Support
 
-- 🐛 [Report Issues](https://github.com/taja01/Reqnroll.Helpers/issues)
-- 💬 [Discussions](https://github.com/taja01/Reqnroll.Helpers/discussions)
+- 🐛 [Report Issues](https://github.com/taja01/TestForge.Reqnroll.TableAssist/issues)
+- 💬 [Discussions](https://github.com/taja01/TestForge.Reqnroll.TableAssist/discussions)
 - ⭐ If you find this helpful, please star the repository!
 
 ---

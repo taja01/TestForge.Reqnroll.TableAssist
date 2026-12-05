@@ -1,4 +1,4 @@
-﻿using Reqnroll;
+using Reqnroll;
 
 namespace TestForge.Reqnroll.TableAssist.Tests;
 
@@ -48,13 +48,13 @@ public class RequiredModifierTests
 
     internal class RequiredFieldNotProperty
     {
-        public required string RequiredField;
+        public required string RequiredField = string.Empty;
         public string NormalProperty { get; set; } = string.Empty;
     }
 
     #endregion
 
-    #region CreateInstanceWithReadOnlySupport - Vertical Format Tests
+    #region CreateInstance - Vertical Format Tests
 
     [Test]
     public void CreateInstance_WithSingleRequiredProperty_Vertical_SetsValueCorrectly()
@@ -64,7 +64,7 @@ public class RequiredModifierTests
         table.AddRow("RequiredProperty", "TestValue");
 
         // Act
-        var result = table.CreateInstanceWithReadOnlySupport<SimpleRequiredProperty>();
+        var result = table.CreateInstance<SimpleRequiredProperty>();
 
         // Assert
         Assert.That(result, Is.Not.Null);
@@ -82,7 +82,7 @@ public class RequiredModifierTests
         table.AddRow("OptionalField", "Optional");
 
         // Act
-        var result = table.CreateInstanceWithReadOnlySupport<MultipleRequiredProperties>();
+        var result = table.CreateInstance<MultipleRequiredProperties>();
 
         // Assert
         Assert.That(result, Is.Not.Null);
@@ -104,7 +104,7 @@ public class RequiredModifierTests
         table.AddRow("Name", "Test Item");
 
         // Act
-        var result = table.CreateInstanceWithReadOnlySupport<RequiredWithReadOnly>();
+        var result = table.CreateInstance<RequiredWithReadOnly>();
 
         // Assert
         Assert.That(result, Is.Not.Null);
@@ -113,9 +113,8 @@ public class RequiredModifierTests
             Assert.That(result.Id, Is.EqualTo("ID123"));
             Assert.That(result.Name, Is.EqualTo("Test Item"));
         }
-        // When using RuntimeHelpers.GetUninitializedObject, property initializers don't execute
-        // So CreatedAt will be default(DateTime) unless explicitly set in the table
-        Assert.That(result.CreatedAt, Is.Default);
+        // Normal parameterless construction executes property initializers.
+        Assert.That(result.CreatedAt, Is.Not.Default);
     }
 
     [Test]
@@ -128,7 +127,7 @@ public class RequiredModifierTests
         table.AddRow("NullableField", "42");
 
         // Act
-        var result = table.CreateInstanceWithReadOnlySupport<MixedRequiredAndNormal>();
+        var result = table.CreateInstance<MixedRequiredAndNormal>();
 
         // Assert
         Assert.That(result, Is.Not.Null);
@@ -142,7 +141,7 @@ public class RequiredModifierTests
 
     #endregion
 
-    #region CreateInstanceWithReadOnlySupport - Horizontal Format Tests
+    #region CreateInstance - Horizontal Format Tests
 
     [Test]
     public void CreateInstance_WithSingleRequiredProperty_Horizontal_SetsValueCorrectly()
@@ -152,7 +151,7 @@ public class RequiredModifierTests
         table.AddRow("HorizontalValue");
 
         // Act
-        var result = table.CreateInstanceWithReadOnlySupport<SimpleRequiredProperty>();
+        var result = table.CreateInstance<SimpleRequiredProperty>();
 
         // Assert
         Assert.That(result, Is.Not.Null);
@@ -167,7 +166,7 @@ public class RequiredModifierTests
         table.AddRow("Alice Smith", "28", "alice@example.com");
 
         // Act
-        var result = table.CreateInstanceWithReadOnlySupport<MultipleRequiredProperties>();
+        var result = table.CreateInstance<MultipleRequiredProperties>();
 
         // Assert
         Assert.That(result, Is.Not.Null);
@@ -187,7 +186,7 @@ public class RequiredModifierTests
         table.AddRow("H-ID456", "Horizontal Item");
 
         // Act
-        var result = table.CreateInstanceWithReadOnlySupport<RequiredWithReadOnly>();
+        var result = table.CreateInstance<RequiredWithReadOnly>();
 
         // Assert
         Assert.That(result, Is.Not.Null);
@@ -196,8 +195,8 @@ public class RequiredModifierTests
             Assert.That(result.Id, Is.EqualTo("H-ID456"));
             Assert.That(result.Name, Is.EqualTo("Horizontal Item"));
         }
-        // Property initializers don't run when bypassing constructor
-        Assert.That(result.CreatedAt, Is.Default);
+        // Normal parameterless construction executes property initializers.
+        Assert.That(result.CreatedAt, Is.Not.Default);
     }
 
     [Test]
@@ -208,7 +207,7 @@ public class RequiredModifierTests
         table.AddRow("Required", "Normal", "99");
 
         // Act
-        var result = table.CreateInstanceWithReadOnlySupport<MixedRequiredAndNormal>();
+        var result = table.CreateInstance<MixedRequiredAndNormal>();
 
         // Assert
         Assert.That(result, Is.Not.Null);
@@ -222,7 +221,7 @@ public class RequiredModifierTests
 
     #endregion
 
-    #region CreateSetWithReadOnlySupport with Required Members Tests
+    #region CreateSet with Required Members Tests
 
     [Test]
     public void CreateSet_WithRequiredProperties_UsingFactory_CreatesMultipleInstances()
@@ -234,7 +233,7 @@ public class RequiredModifierTests
         table.AddRow("Bob Johnson", "35", "bob@example.com");
 
         // Act - Using factory as workaround
-        var result = table.CreateSetWithReadOnlySupport(() => new MultipleRequiredProperties
+        var result = table.CreateSet(() => new MultipleRequiredProperties
         {
             Name = string.Empty,
             Age = 0,
@@ -273,14 +272,14 @@ public class RequiredModifierTests
         // Age and Email are required but not provided in table
 
         // Act
-        var result = table.CreateInstanceWithReadOnlySupport<MultipleRequiredProperties>();
+        var result = table.CreateInstance<MultipleRequiredProperties>();
 
         // Assert
         Assert.That(result, Is.Not.Null);
         using (Assert.EnterMultipleScope())
         {
             Assert.That(result.Name, Is.EqualTo("Partial Test"));
-            // Age and Email will have default values since RuntimeHelpers.GetUninitializedObject is used
+            // Missing required values remain at their CLR default values
             Assert.That(result.Age, Is.Zero);
             Assert.That(result.Email, Is.Null);
         }
@@ -295,7 +294,7 @@ public class RequiredModifierTests
         table.AddRow("NormalProperty", "PropertyValue");
 
         // Act
-        var result = table.CreateInstanceWithReadOnlySupport<RequiredFieldNotProperty>();
+        var result = table.CreateInstance<RequiredFieldNotProperty>();
 
         // Assert
         Assert.That(result, Is.Not.Null);
@@ -314,7 +313,7 @@ public class RequiredModifierTests
         table.AddRow("RequiredProperty", "FactoryValue");
 
         // Act - Using factory even though not needed anymore
-        var result = table.CreateInstanceWithReadOnlySupport(() => new SimpleRequiredProperty
+        var result = table.CreateInstance(() => new SimpleRequiredProperty
         {
             RequiredProperty = "Initial"
         });
@@ -334,8 +333,8 @@ public class RequiredModifierTests
         table.AddRow("Email", "test@example.com");
 
         // Act
-        var resultAuto = table.CreateInstanceWithReadOnlySupport<MultipleRequiredProperties>();
-        var resultFactory = table.CreateInstanceWithReadOnlySupport(() => new MultipleRequiredProperties
+        var resultAuto = table.CreateInstance<MultipleRequiredProperties>();
+        var resultFactory = table.CreateInstance(() => new MultipleRequiredProperties
         {
             Name = string.Empty,
             Age = 0,
@@ -370,7 +369,7 @@ public class RequiredModifierTests
         table.AddRow("Age", "25");
 
         // Act
-        var result = table.CreateInstanceWithReadOnlySupport<NormalClass>();
+        var result = table.CreateInstance<NormalClass>();
 
         // Assert
         Assert.That(result, Is.Not.Null);
@@ -389,7 +388,7 @@ public class RequiredModifierTests
         table.AddRow("Normal User 2", "30");
 
         // Act
-        var result = table.CreateInstanceWithReadOnlySupport<NormalClass>();
+        var result = table.CreateInstance<NormalClass>();
 
         // Assert
         Assert.That(result, Is.Not.Null);
@@ -402,7 +401,7 @@ public class RequiredModifierTests
 
     #endregion
 
-    #region CreateInstanceWithReadOnlySupport - Additional Tests
+    #region CreateInstance - Additional Tests
 
     [Test]
     public void CreateInstance_WithRequiredAndReadOnlyInit_WithExplicitDateTime_SetsValueFromTable()
@@ -415,7 +414,7 @@ public class RequiredModifierTests
         table.AddRow("CreatedAt", expectedDate.ToString("O")); // ISO 8601 format
 
         // Act
-        var result = table.CreateInstanceWithReadOnlySupport<RequiredWithReadOnly>();
+        var result = table.CreateInstance<RequiredWithReadOnly>();
 
         // Assert
         Assert.That(result, Is.Not.Null);

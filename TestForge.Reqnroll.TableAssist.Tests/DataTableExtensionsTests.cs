@@ -326,7 +326,8 @@ namespace TestForge.Reqnroll.TableAssist.Tests
             table.AddRow("Helen", "33", "IgnoredValue");
 
             // Act
-            var result = table.CreateSet<Person>();
+            var result = table.CreateSet<Person>(
+                new TableMappingOptions { ThrowOnUnknownMembers = false });
 
             // Assert
             Assert.That(result, Is.Not.Null);
