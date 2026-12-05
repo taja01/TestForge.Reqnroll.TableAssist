@@ -1,258 +1,218 @@
 # TestForge.Reqnroll.TableAssist
 
 [![.NET](https://img.shields.io/badge/.NET-10.0-blue)](https://dotnet.microsoft.com/download)
-[![C#](https://img.shields.io/badge/C%23-14.0-blue)](https://docs.microsoft.com/en-us/dotnet/csharp/)
+[![C#](https://img.shields.io/badge/C%23-14.0-blue)](https://learn.microsoft.com/dotnet/csharp/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-A powerful utility library that extends [Reqnroll](https://reqnroll.net/) DataTable capabilities, providing seamless object mapping with support for read-only properties, computed properties, and flexible initialization patterns.
+Reqnroll DataTable mapping helpers for objects that Reqnroll cannot construct directly.
 
-## 🚀 Features
+## Why this library exists
 
-- ✅ **Read-only Property Support** - Map to properties with `init` accessors and backing fields
-- ✅ **Computed Property Handling** - Automatically skips get-only computed properties
-- ✅ **Dual Table Format** - Supports both horizontal and vertical DataTable formats
-- ✅ **Factory Method Support** - Custom object initialization with constructor parameters
-- ✅ **Type Conversion** - Automatic conversion for primitives, DateTime, Guid, and more
-- ✅ **Flexible Access Modifiers** - Works with public, internal, protected, and private properties
-- ✅ **.NET 10 & C# 14** - Built with the latest .NET features
+Reqnroll's built-in `CreateInstance<T>()` and `CreateSet<T>()` require Reqnroll to create every target type. They are not a good fit when a type uses constructor parameters, private construction, `init`-only state, generated identifiers, or custom initialization invariants.
 
-## 📦 Installation
-dotnet add package TestForge.Reqnroll.TableAssist
+For example:
 
-Or via NuGet Package Manager:
-
-Install-Package TestForge.Reqnroll.TableAssist
-
-
-## 🎯 Quick Start
-
-### Basic Usage - Horizontal Format
-```
-using TestForge.Reqnroll.TableAssist;
-
-[Binding] 
-public class PersonSteps 
-{ 
-    [Given(@"I have the following persons")] 
-    public void GivenIHaveTheFollowingPersons(DataTable table) 
-    { 
-    // | FirstName | LastName | Age | 
-    // | John      | Doe      | 30  | 
-    // | Jane      | Smith    | 25  |
-
-    var persons = table.CreateSet<Person>();
-    
-        // persons[0].FirstName == "John"
-        // persons[1].FirstName == "Jane"
-    }
-}
-
-public class Person 
-{ 
-    public string FirstName { get; init; } = string.Empty; 
-    public string LastName { get; init; } = string.Empty; 
-    public int Age { get; init; } 
-}
-```
-
-### Vertical Format (Property/Value)
-```
-[Given(@"I have a person with the following details")] 
-public void GivenIHaveAPerson(DataTable table) 
+```csharp
+public sealed class Order
 {
-    // | Property  | Value | 
-    // | FirstName | Alice | 
-    // | LastName  | Brown | 
-    // | Age       | 28    |
-var person = table.CreateInstance<Person>();
+	public Order(string customerId)
+	{
+		CustomerId = customerId;
+		OrderId = Guid.NewGuid().ToString("N");
+	}
 
-// person.FirstName == "Alice"
+	public string OrderId { get; }
+	public string CustomerId { get; }
+	public decimal TotalAmount { get; set; }
 }
 ```
 
-## 📚 Advanced Usage
+Reqnroll cannot supply `customerId` to this constructor. TestForge.Reqnroll.TableAssist lets the test provide a factory for every row:
 
-### Factory Method for Custom Initialization
-```
-public class Order 
-{ 
-    public Order(string customerId) 
-    {
-        CustomerId = customerId; 
-        OrderId = $"ORD-{Guid.NewGuid():N}"; 
-    }
+```csharp
+[Given("I have orders for customer {string}")]
+public void CreateOrders(string customerId, DataTable table)
+{
+	var orders = table.CreateSet(() => new Order(customerId));
 
-    public string OrderId { get; }
-    public string CustomerId { get; }
-    public decimal TotalAmount { get; set; }
-}
-
-[Given(@"I have the following orders for customer '(.*)'")] 
-public void GivenIHaveOrders(string customerId, DataTable table) 
-{ 
-    // | TotalAmount | 
-    // | 100.50      | 
-    // | 250.00      |
-var orders = table.CreateSet(() => new Order(customerId));
-
-// Each order has the customerId and a unique OrderId
+	foreach (var order in orders)
+	{
+		Assert.That(order.CustomerId, Is.EqualTo(customerId));
+		Assert.That(order.OrderId, Is.Not.Empty);
+	}
 }
 ```
 
-### Computed Properties - Reqnroll Assertion Pattern
-```
-public class Person 
-{ 
-    public string FirstName { get; set; } = string.Empty; 
-    public string LastName { get; set; } = string.Empty; 
-    public int Age { get; set; }
+Each row receives a newly constructed `Order`, so constructor logic and generated state are preserved.
 
-    // Computed properties - automatically calculated
-    public string FullName => $"{FirstName} {LastName}".Trim();
-    public bool IsAdult => Age >= 18;
-    public string Status => IsAdult ? "Adult" : "Minor";
+## Installation
+
+```shell
+dotnet add package TestForge.Reqnroll.TableAssist
+```
+
+```csharp
+using TestForge.Reqnroll.TableAssist;
+```
+
+## Create a set from a horizontal table
+
+```gherkin
+| FirstName | LastName | Age |
+| John      | Doe      | 30  |
+| Jane      | Smith    | 25  |
+```
+
+```csharp
+public sealed class Person
+{
+	public string FirstName { get; init; } = string.Empty;
+	public string LastName { get; init; } = string.Empty;
+	public int Age { get; init; }
 }
 
-[Then(@"I should see the following persons")] 
-public void ThenIShouldSeeTheFollowingPersons(DataTable expectedTable) 
-{ 
-    // | FirstName | LastName | Age | IsAdult | Status | 
-    // | John      | Doe      | 25  | true    | Adult  | 
-    // | Jane      | Smith    | 17  | false   | Minor  |
-    var expected = expectedTable.CreateSet<Person>();
-
-    // Computed properties (IsAdult, Status) are automatically calculated
-    // No need to manually set them - they just work!
-    Assert.That(actual, Is.EqualTo(expected));
-}
+var persons = table.CreateSet<Person>();
 ```
 
-### Multiple Data Types
-```
-public class Product 
-{ 
-    public string Name { get; set; } = string.Empty; 
-    public decimal Price { get; set; }
-    public bool IsAvailable { get; set; } 
-    public DateTime ReleaseDate { get; set; }
-    public Guid ProductId { get; set; } 
-}
-[Given(@"I have the following products")] 
-public void GivenIHaveProducts(DataTable table) 
-{ 
-    // | Name   | Price | IsAvailable | ReleaseDate | ProductId                            |
-    // | Widget | 19.99 | true        | 2026-03-15  | 550e8400-e29b-41d4-a716-446655440000 |
+## Create one instance
 
-    var products = table.CreateSet<Product>();
+### Horizontal table
 
-    // Automatic type conversion for all standard types
-}
+```gherkin
+| Name | Age |
+| John | 30  |
 ```
 
-## 🔧 API Reference
-
-### Extension Methods
-
-#### `CreateSet<T>()`
-Creates a list of objects from a horizontal DataTable.
-
-public static List<T> CreateSet<T>(this DataTable table)
-
-**Example:**
-```
-// | Name | Age | 
-// | John | 30  | 
-// | Jane | 25  | 
-
-var list = table.CreateSet<Person>();
-```
-#### `CreateSet<T>(Func<T>)`
-Creates a list of objects using a custom factory method.
-
-public static List<T> CreateSet<T>(this DataTable table, Func<T> factory)
-
-**Example:**
-```
-var list = table.CreateSet(() => new Person("DefaultCompany"));
-```
-
-#### `CreateInstance<T>()`
-Creates a single instance from a DataTable (horizontal or vertical format).
-
-public static T CreateInstance<T>(this DataTable table)
-
-**Example (Horizontal):**
-```
-// | Name | Age | 
-// | John | 30  | 
-
+```csharp
 var person = table.CreateInstance<Person>();
 ```
 
-**Example (Vertical):**
+### Vertical table
+
+```gherkin
+| Property | Value |
+| Name     | Alice |
+| Age      | 28    |
 ```
-// | Property | Value | 
-// | Name     | John  | 
-// | Age      | 30    |
+
+```csharp
 var person = table.CreateInstance<Person>();
 ```
 
-#### `CreateInstance<T>(Func<T>)`
-Creates a single instance using a custom factory method.
+## Read-only and required state
 
-public static T CreateInstance<T>(this DataTable table, Func<T> factory)
+Types can use `init` properties, read-only backing fields, and `required` members:
 
-**Example:**
+```csharp
+public sealed class Product
+{
+	public required string Name { get; init; }
+	public decimal Price { get; init; }
+}
+
+var product = table.CreateInstance<Product>();
 ```
-var person = table.CreateInstance(() => new Person("DefaultCompany"));
+
+CreateSet and CreateInstance invoke usable parameterless constructors normally. They do not bypass constructors or property initializers.
+
+Use the factory overload when no usable parameterless constructor exists:
+
+```csharp
+var product = table.CreateInstance(
+	() => new Product("Default catalog name"));
 ```
 
-## 🎨 Supported Scenarios
+## Computed properties
 
-### ✅ Property Types
-- `set` - Regular settable properties
-- `init` - Init-only properties
-- `private set` - Private setters
-- Computed properties (get-only) - Automatically skipped
-- All access modifiers (public, internal, protected, private)
+A get-only property is not assigned from a table column. This makes DataTables convenient for Reqnroll assertion scenarios:
 
-### ✅ Data Types
-- Primitives: `int`, `long`, `double`, `decimal`, `bool`
+```csharp
+public sealed class Person
+{
+	public string FirstName { get; init; } = string.Empty;
+	public string LastName { get; init; } = string.Empty;
+	public int Age { get; init; }
+
+	public string FullName => $"{FirstName} {LastName}";
+	public bool IsAdult => Age >= 18;
+}
+```
+
+```gherkin
+| FirstName | LastName | Age | FullName | IsAdult |
+| John      | Doe      | 25  | John Doe | true    |
+```
+
+The `FullName` and `IsAdult` table values are ignored; the object calculates them from `FirstName`, `LastName`, and `Age`.
+
+## Strict mapping
+
+Unknown member names throw by default:
+
+```csharp
+var persons = table.CreateSet<Person>();
+```
+
+To preserve backward-compatible lenient behavior explicitly:
+
+```csharp
+var options = new TableMappingOptions
+{
+	ThrowOnUnknownMembers = false
+};
+
+var persons = table.CreateSet<Person>(options);
+```
+
+`ThrowOnUnreadableMembers` also exists for stricter control over members that cannot be assigned.
+
+## API reference
+
+```csharp
+CreateSet<T>(DataTable table)
+CreateSet<T>(DataTable table, TableMappingOptions options)
+CreateSet<T>(DataTable table, Func<T> factory)
+CreateSet<T>(DataTable table, Func<T> factory, TableMappingOptions options)
+
+CreateInstance<T>(DataTable table)
+CreateInstance<T>(DataTable table, TableMappingOptions options)
+CreateInstance<T>(DataTable table, Func<T> factory)
+CreateInstance<T>(DataTable table, Func<T> factory, TableMappingOptions options)
+```
+
+## Supported values
+
 - `string`
-- `DateTime`
+- primitives and nullable primitives
+- `decimal`, `double`, `float`
+- `bool`
+- `DateTime`, `DateTimeOffset`
 - `Guid`
-- Nullable types: `int?`, `bool?`, `DateTime?`
-- Custom types via Reqnroll's Value Retrievers
+- types supported by Reqnroll value retrievers
 
-### ✅ Table Formats
-- **Horizontal**: Headers as property names, rows as instances
-- **Vertical**: Two columns - "Property" and "Value"
+## Table formats
 
-## 🤝 Contributing
+### Horizontal
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+Each header is a property or field name, and each row creates one object.
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+### Vertical
 
-## 📝 License
+The table has exactly two columns. The first identifies a property or field, and the second contains its value.
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+## Validation rules
 
-## 🙏 Acknowledgments
+- `CreateInstance` requires at least one table row.
+- Horizontal `CreateInstance` tables require exactly one data row.
+- Vertical `CreateInstance` tables require exactly two columns.
+- A null table or factory throws `ArgumentNullException`.
+- A factory returning null throws `InvalidOperationException`.
+- Constructor failures are reported with a clear `InvalidOperationException` and factory guidance.
 
-- Built for [Reqnroll](https://reqnroll.net/) - the .NET BDD framework
-- Inspired by Reqnroll's table helpers
+## Repository
 
-## 📮 Support
+[https://github.com/taja01/TestForge.Reqnroll.TableAssist](https://github.com/taja01/TestForge.Reqnroll.TableAssist)
 
-- 🐛 [Report Issues](https://github.com/taja01/TestForge.Reqnroll.TableAssist/issues)
-- 💬 [Discussions](https://github.com/taja01/TestForge.Reqnroll.TableAssist/discussions)
-- ⭐ If you find this helpful, please star the repository!
+## License
 
----
-
-Made with ❤️ for the Reqnroll community
+MIT. See [LICENSE](LICENSE).
